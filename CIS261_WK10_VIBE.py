@@ -1,8 +1,15 @@
 # Christine Melendez
 # CIS261
 # WK10 VIBE Coding
+#
+# VIBE coding process: GitHub Copilot was used to generate the initial
+# Student Grade Calculator. Manual testing covered multiple students,
+# average calculations, letter grades, and invalid input: zero students,
+# grades above 100, negative grades, and non-numerical entries. Both tests
+# passed successfully.
 
 
+# Validate and return a positive whole number, such as a student or grade count.
 def get_positive_integer(prompt):
     """Keep asking until the user enters a whole number greater than zero."""
     while True:
@@ -15,6 +22,7 @@ def get_positive_integer(prompt):
             print("Please enter a valid whole number.")
 
 
+# Validate and return one numerical grade from 0 through 100.
 def get_grade(prompt):
     """Keep asking until the user enters a grade from 0 to 100."""
     while True:
@@ -27,11 +35,13 @@ def get_grade(prompt):
             print("Please enter a valid number.")
 
 
+# Calculate and return the mean of a student's grades.
 def calculate_average(grades):
     """Return the average of a list of grades."""
     return sum(grades) / len(grades)
 
 
+# Match a numeric average to its corresponding letter grade.
 def get_letter_grade(average):
     """Convert a numeric average to a letter grade."""
     if average >= 90:
@@ -46,6 +56,7 @@ def get_letter_grade(average):
         return "F"
 
 
+# Run the program by collecting student information and displaying results.
 def main():
     """Collect student grades and display each student's results."""
     print("Student Grade Calculator")
