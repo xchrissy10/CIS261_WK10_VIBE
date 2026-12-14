@@ -2,17 +2,37 @@
 # CIS261
 # WK10 VIBE Coding
 #
-# VIBE coding development process:
-# 1. GitHub Copilot generated the initial Student Grade Calculator.
-# 2. Iterative improvements added student records with IDs, three scores,
-#    calculated averages and letter grades, and class summaries.
-# 3. Records are managed as a list of dictionaries, saved to and loaded from
-#    student_grades.txt with file error handling, and searchable by name
-#    without matching letter case.
-# 4. Manual input validation testing covered multiple students, average and
-#    letter-grade calculations, zero students (in the initial count-based
-#    version), scores above 100, negative scores, and non-numerical entries.
-#    The tests passed successfully.
+# AI prompt for this VIBE update:
+# "Review my existing CIS261_WK10_VIBE.py Student Grade Calculator. My
+# professor confirmed that all required features work correctly, but requested
+# better code organization and documentation of my VIBE coding process.
+# Please make the following improvements:
+# - Preserve all existing functionality.
+# - Break the student entry and search logic in the main function into
+#   separate, reusable functions.
+# - Add clear comments explaining each function.
+# - Document this AI prompt, the changes generated, and the purpose of those
+#   changes in the Python file.
+# - Preserve my name, course number, and assignment title.
+# - Keep the existing student records and file format.
+# - Do not claim that testing has been completed until I actually test the
+#   changes.
+# - Keep the code simple and appropriate for a beginner Python programming
+#   course."
+#
+# Changes generated: student entry and search workflows were moved into
+# separate functions, leaving main() to handle the menu choice and final
+# summaries.
+# Purpose: make each workflow reusable and the main function easier to follow
+# without changing the calculator's features, student records, or file format.
+#
+# Final Manual Testing - December 13, 2026
+# Manually tested loading existing records, adding students, calculating
+# averages and letter grades, case-insensitive searching, saving and reloading
+# records, and displaying class statistics.
+# Taylor Brown returned an average of 88.33 with a B.
+# Jordan Lee returned an average of 90.00 with an A.
+# The program displayed eight student records successfully.
 
 RECORDS_FILE = "student_grades.txt"
 
@@ -210,6 +230,43 @@ def search_students(records, search_name):
     ]
 
 
+# Prompt for and add a student's record, rejecting blank names, file delimiters,
+# and IDs that are already in use.
+def add_student_record(records, name):
+    if not name:
+        print("Student name cannot be blank.")
+        return
+    if "|" in name:
+        print("Please do not use the | character in a name.")
+        return
+
+    while True:
+        student_id = get_non_empty_text("Enter the student ID: ")
+        if any(record["student_id"] == student_id for record in records):
+            print("That student ID is already in use.")
+        else:
+            break
+
+    record = create_student_record(name, student_id)
+    records.append(record)
+    save_records(records, RECORDS_FILE)
+    print(f"Added {name}'s record.")
+
+
+# Prompt for a name and display matching student records, ignoring letter case.
+def search_for_student(records):
+    search_name = input("Enter a name to search for: ").strip()
+    if not search_name:
+        print("Search name cannot be blank.")
+        return
+
+    matches = search_students(records, search_name)
+    if matches:
+        display_students(matches)
+    else:
+        print("No matching students were found.")
+
+
 # Run the entry and search loop, then display the final table and statistics.
 def main():
     print("Student Grade Calculator")
@@ -223,34 +280,9 @@ def main():
         if name.casefold() in ("esc", "\x1b"):
             break
         if name.casefold() == "search":
-            search_name = input("Enter a name to search for: ").strip()
-            if not search_name:
-                print("Search name cannot be blank.")
-                continue
-            matches = search_students(records, search_name)
-            if matches:
-                display_students(matches)
-            else:
-                print("No matching students were found.")
+            search_for_student(records)
             continue
-        if not name:
-            print("Student name cannot be blank.")
-            continue
-        if "|" in name:
-            print("Please do not use the | character in a name.")
-            continue
-
-        while True:
-            student_id = get_non_empty_text("Enter the student ID: ")
-            if any(record["student_id"] == student_id for record in records):
-                print("That student ID is already in use.")
-            else:
-                break
-
-        record = create_student_record(name, student_id)
-        records.append(record)
-        save_records(records, RECORDS_FILE)
-        print(f"Added {name}'s record.")
+        add_student_record(records, name)
 
     print("\nAll student records:")
     display_students(records)
